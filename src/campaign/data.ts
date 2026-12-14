@@ -1,5 +1,6 @@
 import type { HullType } from '../sim/types';
 import { autoDesign } from './autoDesign';
+import { MONEY } from './economy';
 import { techLimits } from './tech';
 import type { CampaignShip, CampaignState, Fleet, Nation, NationId, SeaZone } from './types';
 
@@ -45,6 +46,7 @@ const LINKS: [string, string][] = [
 export function makeZones(): SeaZone[] {
   return ZONES.map((z) => ({
     ...z,
+    trade: Math.round(z.trade * MONEY * 100) / 100,
     links: LINKS.filter(([a, b]) => a === z.id || b === z.id).map(([a, b]) => (a === z.id ? b : a)),
   }));
 }
@@ -57,8 +59,8 @@ function makeNation(id: NationId, name: string, adjective: string, prefix: strin
     shipPrefix: prefix,
     colour,
     homeZone,
-    baseIncome: 6,
-    treasury: 20,
+    baseIncome: 6 * MONEY,
+    treasury: 20 * MONEY,
     budget: { construction: 60, research: 30, repairs: 10 },
     research: {
       focus: 'hulls',

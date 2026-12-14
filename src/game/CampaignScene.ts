@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { newCampaign } from '../campaign/data';
 import { loadCampaign, saveCampaign } from '../campaign/save';
-import { applyBattle, engagementSetup, findRoute, fleetsIn, type BattleSummary } from '../campaign/turn';
+import { techLimits } from '../campaign/tech';
+import { applyBattle, engagementSetup, findRoute, fleetsIn } from '../campaign/turn';
 import type { CampaignState, Engagement, NationId } from '../campaign/types';
 import type { BattleResult } from '../sim/scenario';
 import { CampaignUi } from '../ui/campaignUi';
@@ -73,8 +74,15 @@ export class CampaignScene extends Phaser.Scene {
   }
 
   quickBattle(): void {
-    this.ui.destroy();
-    this.scene.start('battle');
+    this.scene.start('battle', { returnTo: 'campaign' });
+  }
+
+  /** The designer, capped by our research when a campaign is running. */
+  openDesigner(): void {
+    const s = this.state;
+    if (s) saveCampaign(s);
+    const limits = s ? techLimits(s.nations[s.player], s.year) : undefined;
+    this.scene.start('designer', { returnTo: 'campaign', limits });
   }
 
   private start(): void {
@@ -89,7 +97,6 @@ export class CampaignScene extends Phaser.Scene {
     this.registry.set('engagement', e);
     this.registry.set('campaign', s);
     saveCampaign(s);
-    this.ui.destroy();
     this.scene.start('battle', { setup: engagementSetup(s, e, s.player), returnTo: 'campaign', seed: s.seed + s.nextId });
   }
 

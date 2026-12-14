@@ -79,7 +79,7 @@ export function autoDesign(hull: HullType, lim: TechLimits, className: string): 
     tonnage,
     lengthM,
     beamM: Math.round(lengthM / sh.ratio),
-    maxSpeedKn: Math.min(36, lim.maxSpeedKn + sh.speed),
+    maxSpeedKn: Math.min(lim.maxSpeedKn, lim.maxSpeedKn - 10 + sh.speed),
     turnRateDeg: sh.turn,
     armour: { belt: Math.round(belt), deck: Math.round(deck), turret: Math.round(belt * 1.1 + 25) },
     armourK: lim.armourK,

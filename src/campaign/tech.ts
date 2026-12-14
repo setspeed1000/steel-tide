@@ -1,4 +1,5 @@
 import type { HullType } from '../sim/types';
+import { MONEY } from './economy';
 import type { Nation, TechArea, TechLimits } from './types';
 
 export const TECH_AREAS: TechArea[] = ['guns', 'armour', 'propulsion', 'hulls'];
@@ -28,7 +29,8 @@ export const TECH_INFO: Record<TechArea, { name: string; levels: string[]; minYe
 
 const CALIBRE = [305, 343, 356, 381, 406, 460];
 const ARMOUR_K = [1900, 2050, 2200, 2300, 2400];
-const SPEED = [21, 23, 26, 29, 32];
+/** Fastest any hull may be designed; capital ships run about 10 kn slower. */
+const SPEED = [31, 33, 36, 38, 40];
 const TONNAGE = [16000, 24000, 30000, 38000, 48000, 60000];
 const HULLS: HullType[][] = [
   ['destroyer', 'lightCruiser', 'heavyCruiser', 'preDreadnought'],
@@ -40,7 +42,7 @@ export const maxLevel = (area: TechArea): number => TECH_INFO[area].levels.lengt
 
 /** Research points (millions spent) needed to go from level `lvl` to `lvl + 1`. */
 export function levelCost(lvl: number): number {
-  return Math.round(12 * Math.pow(lvl + 1, 1.3));
+  return Math.round(12 * MONEY * Math.pow(lvl + 1, 1.3) * 10) / 10;
 }
 
 /** What a nation can build with its current research. */

@@ -3,7 +3,7 @@ import { autoResolve, createBattle, type BattleResult, type BattleSetup } from '
 import type { HullType, ShipDesign } from '../sim/types';
 import { autoDesign } from './autoDesign';
 import { NATION_IDS, nextShipName, refreshBoardDesigns } from './data';
-import { REPAIR_COST, REPAIR_RATE, buildMonths, designCost, income, maintenance, shipPower } from './economy';
+import { MONEY, REPAIR_COST, REPAIR_RATE, buildMonths, designCost, income, maintenance, shipPower } from './economy';
 import { TECH_AREAS, applyResearch, techLimits } from './tech';
 import type { CampaignShip, CampaignState, Engagement, Fleet, LogEntry, Nation, NationId, SeaZone } from './types';
 
@@ -12,7 +12,7 @@ export const END_YEAR = 1945;
 export const DECISIVE = 50; // war score that forces peace
 export const MAX_WAR_MONTHS = 30;
 export const BATTLE_CAP = 12; // ships per side in one battle
-export const ENVOY_COST = 5;
+export const ENVOY_COST = 5 * MONEY;
 
 export const dateKey = (s: CampaignState): string => `${s.year}-${String(s.month).padStart(2, '0')}`;
 export const dateLabel = (s: CampaignState): string => `${MONTHS[s.month - 1]} ${s.year}`;
@@ -183,8 +183,8 @@ function aiPlan(s: CampaignState, n: Nation, rng: Rng): void {
   // building
   const lim = techLimits(n, s.year);
   const inQueue = s.queue.filter((o) => o.nation === n.id).length;
-  const slots = 1 + Math.floor(income(s, n) / 5);
-  if (inQueue < slots && n.treasury > 4 && maintenance(s, n.id) < income(s, n) * 0.45) {
+  const slots = 1 + Math.floor(income(s, n) / (5 * MONEY));
+  if (inQueue < slots && n.treasury > 4 * MONEY && maintenance(s, n.id) < income(s, n) * 0.45) {
     const weights: [HullType, number][] = lim.hulls.includes('battleship')
       ? [['battleship', 3], ['battlecruiser', lim.hulls.includes('battlecruiser') ? 1 : 0], ['lightCruiser', 2], ['destroyer', 2]]
       : [['preDreadnought', 3], ['heavyCruiser', 2], ['lightCruiser', 2], ['destroyer', 2]];
@@ -280,7 +280,7 @@ export function makePeace(s: CampaignState, a: NationId, b: NationId, reason: st
       ceded.controller = win.id;
       text += ` ${lose.name} cedes ${ceded.name} to ${win.name}.`;
     }
-    win.treasury += 10;
+    win.treasury += 10 * MONEY;
     text += ` ${win.name} wins a decisive victory.`;
   }
   log(s, text, 'peace');
@@ -291,7 +291,7 @@ export function sendEnvoy(s: CampaignState, to: NationId): string | null {
   const p = s.nations[s.player];
   if (atWar(s, s.player, to)) return 'Already at war; offer peace instead.';
   if (p.lastEnvoy === monthIndex(s)) return 'Only one envoy per month.';
-  if (p.treasury < ENVOY_COST) return `An envoy costs ${ENVOY_COST} M.`;
+  if (p.treasury < ENVOY_COST) return `An envoy costs ${ENVOY_COST.toFixed(2)} M.`;
   p.treasury -= ENVOY_COST;
   p.lastEnvoy = monthIndex(s);
   for (const [x, y] of [[s.player, to], [to, s.player]] as const) {

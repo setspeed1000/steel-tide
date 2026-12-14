@@ -28,6 +28,44 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d2b45; fon
 .hud-banner { display: none; position: absolute; top: 35%; left: 50%; transform: translateX(-50%); background: rgba(6, 20, 33, 0.95); padding: 20px 40px; border-radius: 6px; text-align: center; pointer-events: auto; }
 .hud-banner h2 { margin: 0 0 10px; font-size: 28px; }
 
+/* ship designer */
+.dz { position: absolute; inset: 0; pointer-events: none; }
+.dz button, .dz select, .dz input { font: inherit; color: #e6eef5; background: #1f3b55; border: 1px solid #3c6385; border-radius: 3px; }
+.dz button { padding: 3px 9px; margin: 2px 3px 2px 0; cursor: pointer; }
+.dz button.on { background: #e0b84a; color: #111; border-color: #e0b84a; }
+.dz button:disabled { opacity: 0.4; cursor: not-allowed; }
+.dz-left, .dz-right { position: absolute; top: 8px; bottom: 8px; overflow: auto; pointer-events: auto; background: rgba(6, 20, 33, 0.9); border-radius: 4px; padding: 8px 12px; box-sizing: border-box; }
+.dz-left { left: 8px; width: 364px; }
+.dz-right { right: 8px; width: 384px; }
+.dz h2 { margin: 2px 0 8px; font-size: 17px; color: #7fd1ff; }
+.dz h3 { margin: 12px 0 4px; font-size: 13px; color: #e0b84a; text-transform: uppercase; letter-spacing: 0.04em; }
+.dz .lbl { display: inline-block; min-width: 82px; color: #c9d8e6; }
+.dz-row, .dz-slot { margin: 4px 0; display: flex; align-items: center; gap: 6px; }
+.dz-row input[type="range"] { flex: 1; }
+.dz-row input[type="number"] { width: 56px; }
+.dz-row input[type="text"] { flex: 1; padding: 2px 5px; }
+.dz-hulls { display: flex; flex-wrap: wrap; }
+.dz-meter { margin: 5px 0; }
+.dz-meter .bar, .dz-rating .bar { display: block; width: 100%; height: 8px; margin: 0; background: #1b3550; border-radius: 2px; }
+.dz-meter .bar span, .dz-rating .bar span { display: block; height: 100%; border-radius: 2px; background: #6fcf7f; }
+.dz-meter .bar.warn span { background: #e0b84a; }
+.dz-meter .bar.bad span { background: #e85d5d; }
+.dz-rating { display: grid; grid-template-columns: 82px 1fr 30px; align-items: center; gap: 6px; margin: 3px 0; }
+.dz-rating .bar span { background: #7fd1ff; }
+.dz-weights { font-size: 12px; margin: 4px 0; }
+.dz-facts { margin: 6px 0; padding-left: 18px; }
+.dz-issues { color: #ff9b8f; margin: 6px 0; padding-left: 18px; }
+.dz .ok { color: #6fcf7f; }
+.dz .warn { color: #e0b84a; }
+.dz .bad { color: #ff7a6b; }
+.dz-actions { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dz-actions select { max-width: 230px; padding: 2px; }
+.dz-flash { color: #e0b84a; margin: 4px 0; }
+.dz-saved { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1b3550; padding: 3px 0; }
+.dz-result { background: #1b3550; border-radius: 4px; padding: 6px 8px; margin-bottom: 8px; }
+.dz-result button { float: right; padding: 0 6px; }
+.dz-result ul { margin: 4px 0 0; padding-left: 18px; }
+
 /* --- campaign ------------------------------------------------------------- */
 .cmp { position: absolute; inset: 0; pointer-events: none; }
 .cmp button { pointer-events: auto; background: #1f3b55; color: #e6eef5; border: 1px solid #3c6385; border-radius: 3px; padding: 3px 9px; margin: 2px 2px; cursor: pointer; font: inherit; }

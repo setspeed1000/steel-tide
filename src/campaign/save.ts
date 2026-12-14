@@ -1,8 +1,8 @@
+import { loadDesigns } from '../design/storage';
 import type { ShipDesign } from '../sim/types';
 import type { CampaignState } from './types';
 
 const SAVE_KEY = 'steel-tide.campaign';
-const DESIGNS_KEY = 'steel-tide.designs';
 
 const store = (): Storage | null => (typeof localStorage === 'undefined' ? null : localStorage);
 
@@ -35,11 +35,5 @@ export function deleteSave(): void {
 
 /** Player designs saved by the ship designer (shared contract: JSON array of ShipDesign). */
 export function loadCustomDesigns(): ShipDesign[] {
-  try {
-    const raw = store()?.getItem(DESIGNS_KEY);
-    const arr = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(arr) ? (arr as ShipDesign[]).filter((d) => d && d.hull && Array.isArray(d.turrets) && d.tonnage > 0) : [];
-  } catch {
-    return [];
-  }
+  return loadDesigns();
 }

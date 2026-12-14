@@ -1,28 +1,21 @@
-import type { HullType, ShipDesign } from '../sim/types';
+import { buildMonths as designerMonths, designCost as designerCost } from '../design/blueprint';
+import type { ShipDesign } from '../sim/types';
 import type { CampaignState, Nation, NationId } from './types';
 
-// Money is in millions of a generic currency unit, shown as "M".
+/**
+ * Money is in millions, in the same units as the ship designer's costs.
+ * Campaign amounts were tuned at a larger scale and are multiplied by MONEY.
+ */
+export const MONEY = 0.14;
 
-const PER_KT: Record<HullType, number> = {
-  destroyer: 3.5,
-  lightCruiser: 2.8,
-  heavyCruiser: 2.5,
-  preDreadnought: 2.3,
-  battleship: 2.5,
-  battlecruiser: 2.8,
-};
-
-/** Build cost of one ship, in millions. Interim formula until the ship designer exports its own. */
+/** Build cost in millions: the designer's figure (from the blueprint when there is one). */
 export function designCost(d: ShipDesign): number {
-  const hull = (d.tonnage / 1000) * PER_KT[d.hull];
-  const guns = d.turrets.reduce((a, t) => a + t.barrels * (t.calibreMm / 100) ** 2 * 0.2, 0);
-  const speed = 1 + Math.max(0, d.maxSpeedKn - 20) * 0.02;
-  return Math.round((hull + guns) * speed * 10) / 10;
+  return d.cost ?? designerCost(d);
 }
 
-/** Months on the slipway: about 6 for a destroyer, 24 to 36 for a battleship. */
+/** Months on the slipway, from the designer. */
 export function buildMonths(d: ShipDesign): number {
-  return Math.max(6, Math.min(36, Math.round(4 + d.tonnage / 1000)));
+  return designerMonths(d);
 }
 
 export const MAINTENANCE_RATE = 0.01; // of build cost, per month
@@ -63,4 +56,4 @@ export function shipPower(d: ShipDesign, damage = 0): number {
   return guns * armour * (1 - damage * 0.7);
 }
 
-export const fmtM = (v: number): string => `${v.toFixed(1)} M`;
+export const fmtM = (v: number): string => `${v.toFixed(Math.abs(v) < 10 ? 2 : 1)} M`;

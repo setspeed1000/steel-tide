@@ -1,6 +1,61 @@
 import { Battle, MAP_H, MAP_W, createShip } from './battle';
-import { ALDMARK_BATTLESHIP, ALDMARK_CRUISER, VARNIA_BATTLESHIP, VARNIA_CRUISER } from './designs';
-import type { ShipDesign, Side } from './types';
+import { ALDMARK_BATTLESHIP, ALDMARK_CRUISER, VARNIA_BATTLESHIP, VARNIA_CRUISER, VARNIA_DESTROYER } from './designs';
+import type { Ship, ShipDesign, Side } from './types';
+
+export interface BattleEntry {
+  name: string;
+  design: ShipDesign;
+  /** Caller's reference (e.g. campaign ship id), echoed back in the result. */
+  ref?: string;
+  /** Damage carried in, 0..1: scales section hp down at the start. */
+  damage?: number;
+}
+
+export interface BattleSetup {
+  player: BattleEntry[];
+  enemy: BattleEntry[];
+}
+
+export interface BattleResult {
+  winner: Side | null;
+  ships: { ref?: string; name: string; side: Side; sunk: boolean; damage: number }[];
+}
+
+/** Build a battle from two fleets: player in a column on the west, enemy on the east, about 20 km apart. */
+export function createBattle(setup: BattleSetup, seed?: number): Battle {
+  const b = new Battle(seed);
+  let id = 1;
+  const place = (entries: BattleEntry[], side: Side) => {
+    const x = side === 'player' ? 8000 : MAP_W - 8000;
+    const heading = side === 'player' ? 20 : 200;
+    const spacing = Math.min(3000, (MAP_H - 6000) / Math.max(1, entries.length));
+    entries.forEach((e, i) => {
+      const y = MAP_H / 2 + (i - (entries.length - 1) / 2) * spacing;
+      const ship = createShip(id++, e.name, side, e.design, x + (side === 'player' ? i : -i) * 500, y, heading);
+      if (e.ref) shipRefs.set(ship, e.ref);
+      const dmg = Math.max(0, Math.min(0.9, e.damage ?? 0));
+      for (const sec of Object.values(ship.sections)) sec.hp = sec.max * (1 - dmg);
+      b.add(ship);
+    });
+  };
+  place(setup.player, 'player');
+  place(setup.enemy, 'enemy');
+  return b;
+}
+
+const shipRefs = new WeakMap<Ship, string>();
+
+export function summariseBattle(b: Battle): BattleResult {
+  return {
+    winner: b.winner ?? null,
+    ships: b.ships.map((s) => {
+      const secs = Object.values(s.sections);
+      const hp = secs.reduce((a, x) => a + x.hp, 0);
+      const max = secs.reduce((a, x) => a + x.max, 0);
+      return { ref: shipRefs.get(s), name: s.name, side: s.side, sunk: s.sunk, damage: s.sunk ? 1 : 1 - hp / max };
+    }),
+  };
+}
 
 /** Prototype scenario: two ships a side meeting at about 18 km. */
 export function createSkirmish(seed?: number): Battle {
@@ -12,59 +67,32 @@ export function createSkirmish(seed?: number): Battle {
   return b;
 }
 
-export interface BattleShipEntry {
-  name: string;
-  design: ShipDesign;
-  /** Caller's id for the ship, echoed back in BattleResult. */
-  ref?: string;
-  /** Existing damage 0..1; scales section hit points down on creation. */
-  damage?: number;
+export interface Opponent {
+  id: string;
+  label: string;
+  fleet: (player: ShipDesign) => BattleEntry[];
 }
 
-export interface BattleSetup {
-  player: BattleShipEntry[];
-  enemy: BattleShipEntry[];
-}
+/** Opponents offered when test-firing a design. */
+export const OPPONENTS: Opponent[] = [
+  { id: 'mirror', label: 'Mirror match (a copy of your design)', fleet: (d) => [{ name: `VNS ${d.name.replace(/ class$/i, '')}`, design: d }] },
+  { id: 'destroyer', label: 'Varnian destroyer (Lance class)', fleet: () => [{ name: 'VNS Lance', design: VARNIA_DESTROYER }] },
+  { id: 'cruiser', label: 'Varnian light cruiser (Sabre class)', fleet: () => [{ name: 'VNS Sabre', design: VARNIA_CRUISER }] },
+  { id: 'battleship', label: 'Varnian battleship (Grimward class)', fleet: () => [{ name: 'VNS Grimward', design: VARNIA_BATTLESHIP }] },
+  {
+    id: 'squadron',
+    label: 'Varnian squadron (battleship and cruiser)',
+    fleet: () => [
+      { name: 'VNS Grimward', design: VARNIA_BATTLESHIP },
+      { name: 'VNS Sabre', design: VARNIA_CRUISER },
+    ],
+  },
+];
 
-export interface BattleResult {
-  winner: Side | null;
-  ships: { ref?: string; name: string; side: Side; sunk: boolean; damage: number }[];
-}
-
-/** Ships of each side form a line abreast on opposite flanks, heading toward each other. */
-export function createBattle(setup: BattleSetup, seed?: number): Battle {
-  const b = new Battle(seed);
-  let id = 1;
-  const place = (entries: BattleShipEntry[], side: Side) => {
-    const n = entries.length;
-    const spacing = Math.min(2500, (MAP_H - 8000) / Math.max(1, n - 1));
-    entries.forEach((e, i) => {
-      const y = MAP_H / 2 + (i - (n - 1) / 2) * spacing;
-      const x = side === 'player' ? 8000 - (i % 2) * 1200 : MAP_W - 8000 + (i % 2) * 1200;
-      const ship = createShip(id++, e.name, side, e.design, x, y, side === 'player' ? 10 : 190);
-      ship.ref = e.ref;
-      const dmg = Math.max(0, Math.min(0.9, e.damage ?? 0));
-      if (dmg > 0) for (const sec of Object.values(ship.sections)) sec.hp = sec.max * (1 - dmg);
-      b.add(ship);
-    });
-  };
-  place(setup.player, 'player');
-  place(setup.enemy, 'enemy');
-  return b;
-}
-
-/** Remaining condition of every ship, for handing back to the campaign. */
-export function summariseBattle(b: Battle): BattleResult {
-  return {
-    winner: b.winner,
-    ships: b.ships.map((s) => {
-      const secs = Object.values(s.sections);
-      const hp = secs.reduce((a, x) => a + Math.max(0, x.hp), 0);
-      const max = secs.reduce((a, x) => a + x.max, 0);
-      const damage = s.sunk ? 1 : Math.min(0.95, 1 - hp / max + s.flooding / 400);
-      return { ref: s.ref, name: s.name, side: s.side, sunk: s.sunk, damage: Math.max(0, damage) };
-    }),
-  };
+/** Test battle: one ship of the given design against a chosen opponent. */
+export function testBattleSetup(design: ShipDesign, opponentId: string): BattleSetup {
+  const opp = OPPONENTS.find((o) => o.id === opponentId) ?? OPPONENTS[0];
+  return { player: [{ name: `ANS ${design.name.replace(/ class$/i, '')}`, design }], enemy: opp.fleet(design) };
 }
 
 /** Run a battle with both sides under AI control until one side is gone or time runs out. */

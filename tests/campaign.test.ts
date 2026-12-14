@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newCampaign } from '../src/campaign/data';
-import { buildMonths, designCost, income } from '../src/campaign/economy';
+import { MONEY, buildMonths, designCost, income } from '../src/campaign/economy';
 import { applyResearch, levelCost, techLimits } from '../src/campaign/tech';
 import {
   advanceMonth,
@@ -19,11 +19,11 @@ import { createBattle, summariseBattle } from '../src/sim/scenario';
 
 describe('economy', () => {
   it('prices and times ships by size', () => {
-    expect(buildMonths(ALDMARK_BATTLESHIP)).toBeGreaterThanOrEqual(24);
+    expect(buildMonths(ALDMARK_BATTLESHIP)).toBeGreaterThanOrEqual(18);
     expect(buildMonths(ALDMARK_BATTLESHIP)).toBeLessThanOrEqual(36);
     const s = newCampaign(1);
     const dd = s.nations.aldmark.designs.find((d) => d.hull === 'destroyer')!;
-    expect(buildMonths(dd)).toBe(6);
+    expect(buildMonths(dd)).toBeLessThanOrEqual(8);
     expect(designCost(ALDMARK_BATTLESHIP)).toBeGreaterThan(designCost(dd) * 10);
   });
 
@@ -43,7 +43,7 @@ describe('economy', () => {
 
   it('starts with positive income', () => {
     const s = newCampaign(3);
-    expect(income(s, s.nations.aldmark)).toBeGreaterThan(8);
+    expect(income(s, s.nations.aldmark)).toBeGreaterThan(8 * MONEY);
   });
 });
 

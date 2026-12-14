@@ -1,3 +1,4 @@
+import type { Blueprint } from '../design/blueprint';
 import type { ShellType } from './ballistics';
 
 export type Side = 'player' | 'enemy';
@@ -23,6 +24,12 @@ export interface ShipDesign {
   armourK: number; // De Marre constant for this ship's armour quality
   muzzleVelocity: number;
   turrets: TurretDesign[];
+  /** Stable id for saved designs. */
+  id?: string;
+  /** Editable designer spec this design was built from. */
+  blueprint?: Blueprint;
+  /** Cost in millions. */
+  cost?: number;
 }
 
 export interface Turret extends TurretDesign {
@@ -54,8 +61,6 @@ export interface Ship {
   engineFactor: number; // 1 = undamaged
   sunk: boolean;
   sinkReason?: string;
-  /** Optional id from the caller (campaign ship id). */
-  ref?: string;
 }
 
 export interface Shell {

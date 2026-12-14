@@ -91,6 +91,7 @@ export class CampaignUi {
       <div class="menu">
         <button data-act="new">New campaign</button>
         <button data-act="continue" ${hasSave() ? '' : 'disabled'}>Continue campaign</button>
+        <button data-act="designer">Ship designer</button>
         <button data-act="quick">Quick battle</button>
       </div>`);
   }
@@ -221,7 +222,7 @@ export class CampaignUi {
         } else {
           const t = p.tension[id] ?? 0;
           rel = `<div>Tension ${bar(t, 100, t > 75 ? 'hot' : '')} ${t.toFixed(0)}/100</div>
-            <button data-act="envoy" data-val="${id}">Send envoy (${ENVOY_COST} M, −15)</button> <button data-act="war" data-val="${id}">Declare war</button>`;
+            <button data-act="envoy" data-val="${id}">Send envoy (${fmtM(ENVOY_COST)}, −15)</button> <button data-act="war" data-val="${id}">Declare war</button>`;
         }
       }
       return `<div class="card" style="border-left-color:${hex(n.colour)}"><h3>${n.name}${id === s.player ? ' (you)' : ''}</h3>
@@ -271,7 +272,7 @@ export class CampaignUi {
     return `<p class="muted">The focus area gets half of the research money; the other three share the rest.</p>${areas}
       <h4>What we can build</h4>
       <div>Hulls: ${lim.hulls.map((h) => HULL_NAMES[h]).join(', ')}</div>
-      <div>Main guns up to ${lim.maxCalibreMm} mm · hulls up to ${lim.maxTonnage.toLocaleString('en-CA')} t · ${lim.maxSpeedKn} kn (capital ships)</div>`;
+      <div>Main guns up to ${lim.maxCalibreMm} mm · hulls up to ${lim.maxTonnage.toLocaleString('en-CA')} t · top speed ${lim.maxSpeedKn} kn</div>`;
   }
 
   private shipyard(): string {
@@ -299,7 +300,8 @@ export class CampaignUi {
       )
       .join('');
     return `<h4>Under construction</h4>${queue || '<div class="muted">The slipways are empty.</div>'}
-      <h4>Designs</h4><p class="muted">Board designs update as research completes. Designs saved in the ship designer appear here too.</p>${cards}`;
+      <h4>Designs</h4><p class="muted">Board designs update as research completes. Designs you save in the ship designer appear at the top.</p>
+      <button data-act="designer">Open ship designer</button>${cards}`;
   }
 
   private fleets(): string {
@@ -384,6 +386,9 @@ export class CampaignUi {
         return;
       case 'quick':
         this.scene.quickBattle();
+        return;
+      case 'designer':
+        this.scene.openDesigner();
         return;
       case 'menu':
         this.scene.registry.remove('campaign');

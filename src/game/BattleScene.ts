@@ -22,6 +22,14 @@ const COLOURS = {
 
 interface Splash { x: number; y: number; r: number; life: number }
 
+/** Scene data accepted by BattleScene. With no setup it runs the prototype skirmish. */
+export interface BattleSceneData {
+  setup?: BattleSetup;
+  /** Scene key to return to when the battle ends; it receives { battleResult }. */
+  returnTo?: string;
+  seed?: number;
+}
+
 export class BattleScene extends Phaser.Scene {
   battle!: Battle;
   hud!: Hud;
@@ -31,27 +39,25 @@ export class BattleScene extends Phaser.Scene {
   speedIndex = 1;
   splashes: Splash[] = [];
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
-
-  /** Set when launched from the campaign: the fleets to fight and the scene to return to. */
-  setup: BattleSetup | null = null;
-  returnTo: string | null = null;
-  private seed?: number;
-  private returned = false;
+  private data_: BattleSceneData = {};
 
   constructor() {
     super('battle');
   }
 
-  init(data?: { setup?: BattleSetup; returnTo?: string; seed?: number }): void {
-    this.setup = data?.setup ?? null;
-    this.returnTo = data?.returnTo ?? null;
-    this.seed = data?.seed;
-    this.returned = false;
+  init(data?: BattleSceneData): void {
+    this.data_ = { setup: data?.setup, returnTo: data?.returnTo, seed: data?.seed };
+  }
+
+  get returnTo(): string | undefined {
+    return this.data_.returnTo;
   }
 
   create(): void {
-    this.battle = this.setup ? createBattle(this.setup, this.seed) : createSkirmish();
-    this.selected = new Set(this.battle.alive('player').slice(0, 1).map((s) => s.id));
+    const { setup, seed } = this.data_;
+    this.battle = setup ? createBattle(setup, seed) : createSkirmish(seed);
+    const first = this.battle.ships.find((s) => s.side === 'player');
+    this.selected = new Set(first ? [first.id] : []);
     this.splashes = [];
     this.paused = false;
     this.cameras.main.setBackgroundColor(COLOURS.sea);
@@ -59,13 +65,16 @@ export class BattleScene extends Phaser.Scene {
     this.fitCamera();
     const onResize = () => this.fitCamera();
     this.scale.on('resize', onResize);
-    this.events.once('shutdown', () => this.scale.off('resize', onResize));
 
     this.drawGrid();
     this.gfx = this.add.graphics();
 
     this.hud?.destroy();
     this.hud = new Hud(this);
+    this.events.once('shutdown', () => {
+      this.hud.destroy();
+      this.scale.off('resize', onResize);
+    });
 
     this.input.mouse?.disableContextMenu();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.onPointer(p));
@@ -141,16 +150,12 @@ export class BattleScene extends Phaser.Scene {
     return [...this.selected].map((id) => this.battle.get(id)).filter((s): s is Ship => !!s && !s.sunk);
   }
   restart(): void {
-    this.scene.restart();
+    this.scene.restart(this.data_);
   }
-  /** Leave the battle (won, lost or broken off) and hand the result back. */
-  endBattle(): void {
-    if (this.returned) return;
-    this.returned = true;
-    this.hud.destroy();
-    const battleResult = summariseBattle(this.battle);
-    if (this.returnTo) this.scene.start(this.returnTo, { battleResult });
-    else this.scene.start('campaign');
+  /** Leave the battle and hand the result to the calling scene. */
+  finish(): void {
+    if (!this.data_.returnTo) return;
+    this.scene.start(this.data_.returnTo, { battleResult: summariseBattle(this.battle) });
   }
 
   private shipAt(wx: number, wy: number): Ship | undefined {
