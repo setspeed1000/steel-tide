@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { Battle, MAP_H, MAP_W, mainCalibre } from '../sim/battle';
 import { maxRange } from '../sim/ballistics';
-import { createSkirmish } from '../sim/scenario';
+import { createBattle, createSkirmish, summariseBattle, type BattleSetup } from '../sim/scenario';
 import type { BattleEvent, Ship } from '../sim/types';
 import { Hud } from '../ui/hud';
 
@@ -32,19 +32,34 @@ export class BattleScene extends Phaser.Scene {
   splashes: Splash[] = [];
   private keys!: Record<string, Phaser.Input.Keyboard.Key>;
 
+  /** Set when launched from the campaign: the fleets to fight and the scene to return to. */
+  setup: BattleSetup | null = null;
+  returnTo: string | null = null;
+  private seed?: number;
+  private returned = false;
+
   constructor() {
     super('battle');
   }
 
+  init(data?: { setup?: BattleSetup; returnTo?: string; seed?: number }): void {
+    this.setup = data?.setup ?? null;
+    this.returnTo = data?.returnTo ?? null;
+    this.seed = data?.seed;
+    this.returned = false;
+  }
+
   create(): void {
-    this.battle = createSkirmish();
-    this.selected = new Set([1]);
+    this.battle = this.setup ? createBattle(this.setup, this.seed) : createSkirmish();
+    this.selected = new Set(this.battle.alive('player').slice(0, 1).map((s) => s.id));
     this.splashes = [];
     this.paused = false;
     this.cameras.main.setBackgroundColor(COLOURS.sea);
     this.cameras.main.setBounds(-200, -200, MAP_W / M_PER_PX + 400, MAP_H / M_PER_PX + 400);
     this.fitCamera();
-    this.scale.on('resize', () => this.fitCamera());
+    const onResize = () => this.fitCamera();
+    this.scale.on('resize', onResize);
+    this.events.once('shutdown', () => this.scale.off('resize', onResize));
 
     this.drawGrid();
     this.gfx = this.add.graphics();
@@ -127,6 +142,15 @@ export class BattleScene extends Phaser.Scene {
   }
   restart(): void {
     this.scene.restart();
+  }
+  /** Leave the battle (won, lost or broken off) and hand the result back. */
+  endBattle(): void {
+    if (this.returned) return;
+    this.returned = true;
+    this.hud.destroy();
+    const battleResult = summariseBattle(this.battle);
+    if (this.returnTo) this.scene.start(this.returnTo, { battleResult });
+    else this.scene.start('campaign');
   }
 
   private shipAt(wx: number, wy: number): Ship | undefined {

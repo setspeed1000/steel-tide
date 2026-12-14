@@ -54,6 +54,8 @@ export interface Ship {
   engineFactor: number; // 1 = undamaged
   sunk: boolean;
   sinkReason?: string;
+  /** Optional id from the caller (campaign ship id). */
+  ref?: string;
 }
 
 export interface Shell {

@@ -21,6 +21,7 @@ export class Hud {
   private logEl: HTMLElement;
   private banner: HTMLElement;
   private lastPanel = '';
+  private lastTop = '';
 
   constructor(private scene: BattleScene) {
     this.root = el('div', 'hud');
@@ -43,6 +44,7 @@ export class Hud {
       if (act === 'throttle') scene.setSpeedOrder(Number(val));
       if (act === 'ammo') scene.toggleAmmo();
       if (act === 'restart') scene.restart();
+      if (act === 'end') scene.endBattle();
       this.lastPanel = '';
     });
   }
@@ -73,11 +75,19 @@ export class Hud {
     const s = this.scene;
     const b = s.battle;
     const speeds = [1, 5, 10, 20];
-    this.top.innerHTML =
-      `<b>Steel Tide</b> <span class="sep">|</span> ${fmtTime(b.time)} ` +
+    const top =
+      `<b>Steel Tide</b> <span class="sep">|</span> <span class="clock"></span> ` +
       `<button data-act="pause">${s.paused ? 'Resume' : 'Pause'}</button>` +
       speeds.map((v, i) => `<button data-act="speed" data-val="${i}" class="${!s.paused && s.speedIndex === i ? 'on' : ''}">${v}x</button>`).join('') +
+      (s.returnTo ? `<span class="sep">|</span><button data-act="end">Break off battle</button>` : `<span class="sep">|</span><button data-act="end">Main menu</button>`) +
       `<span class="help">Left-click select · Shift-click add · Right-click move or target · Wheel zoom · WASD pan · Space pause · H ammo</span>`;
+    // rebuild only on change, so buttons are not replaced between mouse down and up
+    if (top !== this.lastTop) {
+      this.top.innerHTML = top;
+      this.lastTop = top;
+    }
+    const clock = this.top.querySelector('.clock');
+    if (clock) clock.textContent = fmtTime(b.time);
 
     const panel = this.panelHtml(s.selectedShips());
     if (panel !== this.lastPanel) {
@@ -86,8 +96,11 @@ export class Hud {
     }
 
     if (b.winner) {
+      if (this.banner.style.display === 'block') return;
       this.banner.style.display = 'block';
-      this.banner.innerHTML = `<h2>${b.winner === 'player' ? 'Victory' : 'Defeat'}</h2><button data-act="restart">Fight again</button>`;
+      this.banner.innerHTML =
+        `<h2>${b.winner === 'player' ? 'Victory' : 'Defeat'}</h2>` +
+        (s.returnTo ? `<button data-act="end">Return to campaign</button>` : `<button data-act="restart">Fight again</button> <button data-act="end">Main menu</button>`);
     } else this.banner.style.display = 'none';
   }
 
