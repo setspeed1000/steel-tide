@@ -76,3 +76,21 @@ export const VARNIA_CRUISER: ShipDesign = {
     { calibreMm: 140, barrels: 2, position: -0.3 },
   ],
 };
+
+export const VARNIA_DESTROYER: ShipDesign = {
+  name: 'Lance class',
+  hull: 'destroyer',
+  tonnage: 1200,
+  lengthM: 95,
+  beamM: 9.5,
+  maxSpeedKn: 32,
+  turnRateDeg: 7,
+  armour: { belt: 0, deck: 10, turret: 10 },
+  armourK: 2200,
+  muzzleVelocity: 850,
+  turrets: [
+    { calibreMm: 102, barrels: 1, position: 0.36 },
+    { calibreMm: 102, barrels: 1, position: 0.12 },
+    { calibreMm: 102, barrels: 1, position: -0.38 },
+  ],
+};

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BattleScene } from './game/BattleScene';
+import { DesignerScene } from './game/DesignerScene';
 import './style.css';
 
 new Phaser.Game({
@@ -7,5 +8,5 @@ new Phaser.Game({
   parent: 'game',
   backgroundColor: '#0d2b45',
   scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
-  scene: [BattleScene],
+  scene: [DesignerScene, BattleScene],
 });
