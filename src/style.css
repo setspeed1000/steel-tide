@@ -1,0 +1,29 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d2b45; font: 13px/1.4 system-ui, sans-serif; color: #e6eef5; }
+#game { position: absolute; inset: 0; }
+.hud { position: absolute; inset: 0; pointer-events: none; }
+.hud button { pointer-events: auto; background: #1f3b55; color: #e6eef5; border: 1px solid #3c6385; border-radius: 3px; padding: 2px 7px; margin: 0 2px; cursor: pointer; font: inherit; }
+.hud button.on { background: #e0b84a; color: #111; border-color: #e0b84a; }
+.hud-top { position: absolute; top: 0; left: 0; right: 0; padding: 6px 10px; background: rgba(6, 20, 33, 0.85); pointer-events: auto; }
+.hud-top .help { margin-left: 14px; color: #8aa6bf; font-size: 12px; }
+.hud-top .sep { color: #4f7899; margin: 0 6px; }
+.hud-panel { position: absolute; top: 40px; left: 8px; width: 300px; max-height: calc(100% - 60px); overflow: auto; pointer-events: auto; }
+.hud-panel .ship, .hud-panel .muted:only-child { background: rgba(6, 20, 33, 0.85); padding: 8px 10px; border-radius: 4px; margin-bottom: 6px; }
+.hud-panel h3 { margin: 0; font-size: 15px; color: #7fd1ff; }
+.muted { color: #8aa6bf; }
+.btns { margin: 3px 0; }
+.bar { display: inline-block; width: 50px; height: 7px; background: #3a1f1f; vertical-align: middle; margin-right: 6px; }
+.bar span { display: block; height: 100%; background: #6fcf7f; }
+.tur { background: #1f3b55; padding: 0 4px; border-radius: 2px; }
+.tur.off { background: #5a2626; text-decoration: line-through; }
+.hud-log { position: absolute; top: 40px; right: 8px; width: 380px; max-height: 45%; display: flex; flex-direction: column; background: rgba(6, 20, 33, 0.85); border-radius: 4px; pointer-events: auto; }
+.hud-log h3 { margin: 6px 10px 2px; font-size: 13px; }
+.hud-log-list { overflow: auto; padding: 0 10px 8px; }
+.hud-log .row { border-bottom: 1px solid #1b3550; padding: 3px 0; font-size: 12px; }
+.hud-log .t { color: #6b8aa5; }
+.hud-log .num { color: #8aa6bf; font-size: 11px; }
+.pen { color: #ffd166; font-weight: bold; }
+.over { color: #c0c0c0; font-weight: bold; }
+.bounce { color: #8ab4f8; font-weight: bold; }
+.sunk { color: #ff5555; font-weight: bold; }
+.hud-banner { display: none; position: absolute; top: 35%; left: 50%; transform: translateX(-50%); background: rgba(6, 20, 33, 0.95); padding: 20px 40px; border-radius: 6px; text-align: center; pointer-events: auto; }
+.hud-banner h2 { margin: 0 0 10px; font-size: 28px; }
