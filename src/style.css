@@ -27,3 +27,90 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d2b45; fon
 .sunk { color: #ff5555; font-weight: bold; }
 .hud-banner { display: none; position: absolute; top: 35%; left: 50%; transform: translateX(-50%); background: rgba(6, 20, 33, 0.95); padding: 20px 40px; border-radius: 6px; text-align: center; pointer-events: auto; }
 .hud-banner h2 { margin: 0 0 10px; font-size: 28px; }
+
+/* ship designer */
+.dz { position: absolute; inset: 0; pointer-events: none; }
+.dz button, .dz select, .dz input { font: inherit; color: #e6eef5; background: #1f3b55; border: 1px solid #3c6385; border-radius: 3px; }
+.dz button { padding: 3px 9px; margin: 2px 3px 2px 0; cursor: pointer; }
+.dz button.on { background: #e0b84a; color: #111; border-color: #e0b84a; }
+.dz button:disabled { opacity: 0.4; cursor: not-allowed; }
+.dz-left, .dz-right { position: absolute; top: 8px; bottom: 8px; overflow: auto; pointer-events: auto; background: rgba(6, 20, 33, 0.9); border-radius: 4px; padding: 8px 12px; box-sizing: border-box; }
+.dz-left { left: 8px; width: 364px; }
+.dz-right { right: 8px; width: 384px; }
+.dz h2 { margin: 2px 0 8px; font-size: 17px; color: #7fd1ff; }
+.dz h3 { margin: 12px 0 4px; font-size: 13px; color: #e0b84a; text-transform: uppercase; letter-spacing: 0.04em; }
+.dz .lbl { display: inline-block; min-width: 82px; color: #c9d8e6; }
+.dz-row, .dz-slot { margin: 4px 0; display: flex; align-items: center; gap: 6px; }
+.dz-row input[type="range"] { flex: 1; }
+.dz-row input[type="number"] { width: 56px; }
+.dz-row input[type="text"] { flex: 1; padding: 2px 5px; }
+.dz-hulls { display: flex; flex-wrap: wrap; }
+.dz-meter { margin: 5px 0; }
+.dz-meter .bar, .dz-rating .bar { display: block; width: 100%; height: 8px; margin: 0; background: #1b3550; border-radius: 2px; }
+.dz-meter .bar span, .dz-rating .bar span { display: block; height: 100%; border-radius: 2px; background: #6fcf7f; }
+.dz-meter .bar.warn span { background: #e0b84a; }
+.dz-meter .bar.bad span { background: #e85d5d; }
+.dz-rating { display: grid; grid-template-columns: 82px 1fr 30px; align-items: center; gap: 6px; margin: 3px 0; }
+.dz-rating .bar span { background: #7fd1ff; }
+.dz-weights { font-size: 12px; margin: 4px 0; }
+.dz-facts { margin: 6px 0; padding-left: 18px; }
+.dz-issues { color: #ff9b8f; margin: 6px 0; padding-left: 18px; }
+.dz .ok { color: #6fcf7f; }
+.dz .warn { color: #e0b84a; }
+.dz .bad { color: #ff7a6b; }
+.dz-actions { margin: 8px 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.dz-actions select { max-width: 230px; padding: 2px; }
+.dz-flash { color: #e0b84a; margin: 4px 0; }
+.dz-saved { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1b3550; padding: 3px 0; }
+.dz-result { background: #1b3550; border-radius: 4px; padding: 6px 8px; margin-bottom: 8px; }
+.dz-result button { float: right; padding: 0 6px; }
+.dz-result ul { margin: 4px 0 0; padding-left: 18px; }
+
+/* --- campaign ------------------------------------------------------------- */
+.cmp { position: absolute; inset: 0; pointer-events: none; }
+.cmp button { pointer-events: auto; background: #1f3b55; color: #e6eef5; border: 1px solid #3c6385; border-radius: 3px; padding: 3px 9px; margin: 2px 2px; cursor: pointer; font: inherit; }
+.cmp button:hover:not(:disabled) { background: #2a5070; }
+.cmp button:disabled { opacity: 0.45; cursor: default; }
+.cmp button.on, .cmp button.primary { background: #e0b84a; color: #111; border-color: #e0b84a; }
+.cmp-top { position: absolute; top: 0; left: 0; right: 0; height: 34px; padding: 5px 10px; box-sizing: border-box; background: rgba(6, 20, 33, 0.92); pointer-events: auto; white-space: nowrap; }
+.cmp-top .sep { color: #4f7899; margin: 0 8px; }
+.cmp-top .right { position: absolute; right: 10px; top: 3px; }
+.cmp-side { position: absolute; top: 40px; left: 6px; bottom: 6px; width: 356px; overflow: auto; background: rgba(6, 20, 33, 0.9); border-radius: 4px; padding: 6px 8px; box-sizing: border-box; pointer-events: auto; }
+.cmp-side .tabs { display: flex; flex-wrap: wrap; margin-bottom: 6px; }
+.cmp-side h3 { margin: 0 0 2px; font-size: 14px; }
+.cmp-side h4 { margin: 10px 0 4px; font-size: 13px; color: #7fd1ff; }
+.cmp-side label { display: block; margin: 6px 0; }
+.cmp-side label.radio { margin: 0; cursor: pointer; }
+.cmp-side input[type=range] { width: 100%; pointer-events: auto; }
+.cmp-side input { pointer-events: auto; }
+.cmp .card { background: #0f2a42; border-left: 3px solid #3c6385; border-radius: 3px; padding: 6px 8px; margin: 5px 0; }
+.cmp .card.focus { border-left-color: #e0b84a; background: #15344f; }
+.cmp .card.blocked { opacity: 0.7; }
+.cmp .card.fleet { cursor: pointer; }
+.cmp .card.zone { margin-top: 12px; border-left-color: #ffe066; }
+.cmp .msg { background: #3a3215; border-left: 3px solid #e0b84a; padding: 5px 8px; margin: 4px 0; }
+.cmp .warn { color: #ff9a8a; }
+.cmp .shiprow { padding: 2px 0; border-bottom: 1px solid #16324c; }
+.cmp .shiprow label { display: inline; margin: 0; }
+.cmp table.kv { width: 100%; border-collapse: collapse; }
+.cmp table.kv td { padding: 2px 0; border-bottom: 1px solid #16324c; }
+.cmp table.kv td:last-child { text-align: right; }
+.cbar { display: inline-block; width: 90px; height: 8px; background: #22384d; vertical-align: middle; margin: 0 4px; border-radius: 2px; overflow: hidden; }
+.cbar span { display: block; height: 100%; background: #6fcf7f; }
+.cbar.hot span { background: #ff7a6b; }
+.cmp-log { position: absolute; left: 370px; right: 6px; bottom: 6px; height: 138px; overflow: auto; background: rgba(6, 20, 33, 0.9); border-radius: 4px; padding: 4px 10px; box-sizing: border-box; pointer-events: auto; font-size: 12px; }
+.cmp-log h3 { margin: 2px 0; font-size: 13px; }
+.cmp-log .row { padding: 1px 0; }
+.cmp-log .t { color: #6b8aa5; margin-right: 6px; }
+.cmp-log .war { color: #ff7a6b; font-weight: bold; }
+.cmp-log .peace { color: #9be89b; }
+.cmp-log .battle { color: #ffd166; }
+.cmp-log .research { color: #b9a6ff; }
+.cmp-modal { display: none; position: absolute; inset: 0; background: rgba(3, 10, 18, 0.65); align-items: center; justify-content: center; pointer-events: auto; }
+.cmp-modal .box { background: #0d2236; border: 1px solid #3c6385; border-radius: 6px; padding: 18px 26px; max-width: 640px; max-height: 85vh; overflow: auto; }
+.cmp-modal h1 { margin: 0; font-size: 40px; letter-spacing: 2px; }
+.cmp-modal h2 { margin: 0 0 8px; }
+.cmp-modal .menu { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.cmp-modal .menu.row { flex-direction: row; }
+.cmp-modal .menu button { padding: 7px 16px; font-size: 15px; }
+.cmp-modal .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 12px; }

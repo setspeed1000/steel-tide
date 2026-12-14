@@ -89,6 +89,8 @@ export class Battle {
   time = 0;
   rng: Rng;
   winner: Side | null = null;
+  /** Sides steered by the AI. The player side joins this for auto-resolve. */
+  aiSides = new Set<Side>(['enemy']);
   private pending: BattleEvent[] = [];
 
   constructor(seed = Date.now()) {
@@ -119,7 +121,7 @@ export class Battle {
     if (this.winner) return;
     this.time += dt;
     for (const s of this.alive()) {
-      if (s.side === 'enemy') this.enemyAi(s);
+      if (this.aiSides.has(s.side)) this.enemyAi(s);
       this.pickTarget(s);
       this.move(s, dt);
       this.fire(s, dt);
